@@ -1,23 +1,23 @@
 # Start GujRERA Saathi on a throw-away COPY of a database, for testing features without changing the real one.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\run_gujrera_test_copy.ps1              # real public data -> http://localhost:5192
-#   powershell -ExecutionPolicy Bypass -File scripts\run_gujrera_test_copy.ps1 -Source demo # demo data        -> http://localhost:5193
 #   add -Fresh to throw away earlier test changes and copy again
 #
 # Copies go to data\gujrera\test_copies\ (not committed). Uploads made while testing stay beside the copy.
 
-param([ValidateSet("real", "demo")][string]$Source = "real", [switch]$Fresh, [switch]$NoBrowser)
+param([switch]$Fresh, [switch]$NoBrowser)
+$Source = "real"   # real GUJRERA public records only
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-$src = if ($Source -eq "real") { "data\gujrera\gujrera_public.sqlite" } else { "data\gujrera\gujrera.sqlite" }
-$ports = if ($Source -eq "real") { @(8102, 5192) } else { @(8103, 5193) }
+$src = "data\gujrera\gujrera_public.sqlite"
+$ports = @(8102, 5192)
 $dir = Join-Path $root "data\gujrera\test_copies\$Source"
 $copy = Join-Path $dir "test.sqlite"
 
-if (-not (Test-Path $src)) { throw "Database not found: $src" }
+if (-not (Test-Path $src)) { python scripts\build_real_db.py }   # builds the real-data database if it is missing
 if ($Fresh -and (Test-Path $dir)) { Remove-Item -Recurse -Force $dir -Confirm:$false }
 New-Item -ItemType Directory -Force $dir | Out-Null
 if (-not (Test-Path $copy)) {

@@ -3,7 +3,7 @@
 **A multilingual AI assistant for home buyers, promoters, agents and GUJRERA officers.**
 Prototype by YellowSense Technologies for the GUJRERA use case of the Gujarat AI CoE AI Innovation Challenge, built on our Pramaan verification engine.
 
-> Prototype on **demo data**. Not an official GUJRERA service. Every demo record is labelled (`is_mock`), demo names end in "(Demo)" and demo registration numbers use a `MOCK` code.
+> Prototype on the **real public GUJRERA records** (16,257 registered projects from the public portal). Not an official GUJRERA service. Internal records (scrutiny, notices, defaults, penalties) are not public: they load from the department's export. Hosting on Render: [docs/DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md). Mock data exists only for the automated tests.
 
 ---
 

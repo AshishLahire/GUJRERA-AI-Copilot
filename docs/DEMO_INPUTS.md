@@ -1,12 +1,11 @@
-# What to type in each tab (demo inputs)
+# What to type in each tab
 
 Every input below was run on 27 November 2026 on fresh copies; the result column is what the app gave.
-Figures that grow daily (interest) are marked "about". Password for every login: `gujrera-demo`.
+Figures that grow daily (interest) are marked "about". Password for every login on the local copy: `gujrera-demo`.
 
-**Window A** = http://localhost:5192 (16,257 real projects from the public portal).
-**Window B** = http://localhost:5193 (demo data shaped like GUJRERA's internal tables; say so).
+The app is http://localhost:5192 (16,257 real projects from the public portal). There is no demo data.
 
-## Window A: citizen, not logged in
+## Citizen, not logged in
 
 | Tab | Type or click | Result |
 |---|---|---|
@@ -35,7 +34,7 @@ Figures that grow daily (interest) are marked "about". Password for every login:
 | Agreement checker | **Load the one-sided sample** → **Check** | Clauses that break the model agreement, with the rule |
 | Watched projects | Log in `citizen_01`; open the Shilp Revanta report → **Watch this project** | Listed under Watched projects |
 
-## Window A: officer `officer_surat`
+## Officer `officer_surat`
 
 | Tab | Type or click | Result |
 |---|---|---|
@@ -49,7 +48,7 @@ Figures that grow daily (interest) are marked "about". Password for every login:
 | | `delete all projects` | Refused: read-only |
 | Ad enforcement | (after reporting the fake-number ad above) | The reported ad, grouped by project |
 
-## Window A: officer `officer_state` (statewide, admin)
+## Officer `officer_state` (statewide, admin)
 
 | Tab | Type or click | Result |
 |---|---|---|
@@ -63,32 +62,19 @@ Figures that grow daily (interest) are marked "about". Password for every login:
 | Users and roles | Add `officer_rajkot_demo`, role officer, district Rajkot → **Reset password** → **Disable** | New temporary password; account disabled |
 | Audit log | Open | Every question, report, export and load above |
 
-## Window B: demo data
+## After the department's export is loaded
 
 | Tab | Login | Type or click | Result |
 |---|---|---|---|
-| Data onboarding | `officer_state` | Upload in this order: `department_complaints_sample.csv`, `_orders_`, `_notices_`, `_scrutiny_`, `_defaults_` → **Load** each | Each recognised; 1 complaint rejected (project not in registry) |
-| For officers | `officer_state` | `Projects under scrutiny in Ahmedabad` | 7 rows |
-| | | `Developers issued notices in the last six months` | 13 rows |
-| | | `Defaulting developers in Ahmedabad in the last six months` | 2 rows, "default" defined |
-| | | `Penalty orders with amounts` | 17 rows |
-| | | `અમદાવાદમાં તપાસ હેઠળના પ્રોજેક્ટ` / `पिछले छह महीनों में नोटिस पाने वाले डेवलपर` | Same reports in Gujarati / Hindi |
-| Risk watch | `officer_state` | Open | Projects at risk of delay, with reasons |
-| Order tracker | `officer_state` | Open; mark an order **complied** | Compliance status updated |
-| Ask Saathi | (not logged in) | `Tell me about Aangan Developers` | 6 projects: 3 ongoing, 3 completed |
-| | | `Are there complaints against Aangan Developers?` | 29 complaints, 15 open, orders on record |
-| | | `How many projects has Aangan Developers completed?` | 3 completed |
-| For promoters | `dev_002` | Open | Own dues, notices, quarterly reports, registrations |
-| Ask Saathi | `dev_002` | `Have I received any notices?` | 1 show-cause notice awaiting a reply |
-| | | `Which documents are pending?` | Quarterly reports not filed, pending fire NOC, query on an application |
-| | | `What is the status of my application?` | Query raised on the Sarjan Towers extension |
-| | | `Do I have any outstanding dues?` / `મારી બાકી ચુકવણી કેટલી છે?` | 11 dues, ₹2,60,000 |
-| | | `How do I file a QPR?` | RERA Act Section 11 |
-| | | `Show dues of Kesar Builders` | Only its own records |
-| Quarterly reports | `dev_002` | Open a project's draft → **Check** | Due / filed / late, and the check result |
-| Ask Saathi | `agent_001` | `my registration status` | Agent registration and validity |
+| Data onboarding | `officer_state` | Upload the department's files: complaints, orders, notices, scrutiny, defaults | Each recognised and checked; rejected rows listed with reasons |
+| For officers | `officer_state` | `Projects under scrutiny in Ahmedabad` | The projects under scrutiny, with the SQL shown |
+| | | `Developers issued notices in the last six months` | Developers and notices |
+| | | `Defaulting developers in Ahmedabad in the last six months` | Developers, with "default" defined |
+| | | `Penalty orders with amounts` | Orders and amounts |
+| Ask Saathi | not logged in | `Are there complaints against <a builder in the export>?` | Complaint count, open ones, orders |
+| For promoters | a promoter account | Open; ask `Have I received any notices?` | Its own dues, notices, applications, quarterly reports |
 
 ## Do not use in the demo
 
 - The **microphone** for Gujarati or Hindi: it gets 2 and 3 of 10 test questions right until IndicConformer is installed. Type instead (English voice works).
-- Builder names, complaints and internal records on **window A**: the public data has none; use window B and say it is demo data.
+- Builder names, complaints, scrutiny, notices, defaults, penalties and promoter dues: the public data has none. They appear after the department's export is loaded (Data onboarding).

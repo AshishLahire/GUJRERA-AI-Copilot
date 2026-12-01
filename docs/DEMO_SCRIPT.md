@@ -6,22 +6,20 @@ Exact inputs for every tab, with the expected results: `docs/DEMO_INPUTS.md`.
 
 ## Before the meeting
 
-1. Start the apps about a minute before (they load the AI models and answer the suggested questions in the background):
+1. Start the app about a minute before (it loads the AI models and answers the suggested questions in the background):
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\run_gujrera_test_copy.ps1 -Fresh
-   powershell -ExecutionPolicy Bypass -File scripts\run_gujrera_test_copy.ps1 -Source demo -Fresh
    ```
 
-   - **Window A, http://localhost:5192**: the 16,257 real projects from the public GUJRERA portal. Use it for the citizen assistant and the officer reports.
-   - **Window B, http://localhost:5193**: demo data shaped like GUJRERA's internal tables (scrutiny, notices, defaults, penalties). Use it for the officials' four sample questions, which need internal data. Say so: "this window is demo data".
-   - `-Fresh` starts both from clean copies, so nothing from testing shows. Your own app on :5191 is not touched.
+   - **http://localhost:5192**: the 16,257 real projects from the public GUJRERA portal. There is no demo data and no second window.
+   - `-Fresh` starts from a clean copy, so nothing from testing shows. Your own app on :5191 is not touched.
 
-2. In window A, log in as `officer_state` (password `gujrera-demo`), open **Accuracy** and click **Run the test set** (about 3 minutes), so the POC measures have figures. Enter the manual report time if the department gave one. Log out.
+2. In the app, log in as `officer_state` (password `gujrera-demo`), open **Accuracy** and click **Run the test set** (about 3 minutes), so the POC measures have figures. Enter the manual report time if the department gave one. Log out.
 
 3. Keep three files handy: `docs/samples/department_project_details_sample.csv` and the three PDFs in `docs/samples/circulars/`.
 
-Logins (all `gujrera-demo`): `citizen_01`, `officer_surat`, `officer_state` (statewide, admin). Window B also has `dev_002` (promoter) and `agent_001`.
+Logins (local copy: password `gujrera-demo`): `citizen_01`, `officer_surat`, `officer_state` (statewide, admin). On a hosted deploy the password is the one set in its environment (see `docs/DEPLOY_RENDER.md`).
 
 ## Part 1: the citizen assistant (window A, not logged in)
 
@@ -60,24 +58,23 @@ Logins (all `gujrera-demo`): `citizen_01`, `officer_surat`, `officer_state` (sta
 | **Users and roles** | Add a test officer for a district, then disable it. | Accounts are managed in the app; disabling signs that person out everywhere. |
 | **Audit log** | Open it. | Every question, report, export and data load in this demo is listed: who, when, what. |
 
-## Part 4: internal data (window B, demo data)
+## Part 4: internal records (after the department's export is loaded)
 
-Say first: "this window is demo data shaped like GUJRERA's internal tables; in week 1 it is the department's data".
+The public portal does not publish scrutiny, notices, defaults, penalties or promoter dues, so on the real data these
+questions return no rows and the promoter pages are empty until the department's export is loaded in week 1. Say so, then show
+how the loading works.
 
 | Tab | Do this | Point out |
 |---|---|---|
-| **Data onboarding** (`officer_state`) | Upload the five `docs/samples/department_*_sample.csv` files (complaints first, then orders, notices, scrutiny, defaults); check, then load each. | The department's internal exports load the same way as projects, matched by RERA number. One complaint is rejected with the reason (its project is not in the registry). |
-| **For officers** (`officer_state`) | Ask the department's four sample questions: **Projects under scrutiny in Ahmedabad**; **Developers issued notices in the last six months**; **Defaulting developers in Ahmedabad in the last six months**; **Penalty orders with amounts**. | 7, 13, 2 and 17 rows after loading the five sample files (5, 11, 1 and 16 before). "Default" is defined on screen. Try one in Gujarati or with another district. |
-| **Risk watch** | Open it. | Projects most at risk of delay, with the reasons. |
-| **Order tracker** | Open it. | Orders and whether they were complied with. |
-| **For promoters** | Log in as `dev_002`; in Ask Saathi ask **Have I received any notices?**, **Which documents are pending?**, **What is the status of my application?**, then **How do I file a QPR?** | A promoter sees only its own projects, dues, notices and applications (never the officer's notes); a how-to question is answered from the Act (Section 11), not from its records. |
-| **Quarterly reports** | As `dev_002`. | Which quarterly reports are due, filed or late. |
+| **Data onboarding** (`officer_state`) | Upload the department's export (project details, complaints, orders, notices, scrutiny, defaults). | Each file is recognised, checked on a copy first and matched by RERA number; rejected rows are listed with the reason. The format is shown by the sample files in `docs/samples/` (they name made-up projects, so they are rejected on the real data). |
+| **For officers** | Then ask the department's four sample questions: **Projects under scrutiny in Ahmedabad**; **Developers issued notices in the last six months**; **Defaulting developers in Ahmedabad in the last six months**; **Penalty orders with amounts**. | Each answers from the loaded records with the read-only SQL shown. "Default" is defined on screen. |
+| **For promoters** | A promoter account's own dues, notices, applications and quarterly reports. | Appears once the promoters' records are loaded. |
 
 ## If asked
 
 - **"Who is the builder of Shilp Revanta?"** The public search results we imported don't include builder names, so the app says so and shows the project. The portal's project pages do have them (Shilp Revanta's promoter is AYB BUILDCON LLP); we have asked the department for an export.
 - **"Projects in Bopal"** On public data, matched by project name; with the department's addresses it uses the address.
-- **"What if the AI or the server is down?"** The app checks every 15 seconds; if it cannot reach the service it shows fixed answers to common questions (from the RERA Act) and links to the GUJRERA portal, in the chosen language, and returns by itself when the service is back. To show it, close window B's API window.
+- **"What if the AI or the server is down?"** The app checks every 15 seconds; if it cannot reach the service it shows fixed answers to common questions (from the RERA Act) and links to the GUJRERA portal, in the chosen language, and returns by itself when the service is back. To show it, close the API window.
 - **Accessibility?** The citizen screens pass an automated WCAG 2.1 AA check in both themes and down to 320 px wide (`docs/gujrera_accessibility_check.md`); the formal GIGW/WCAG audit is done before go-live.
 - **First question slow?** Only before the warm-up finishes (about 40 seconds after starting).
 - **Hindi or Gujarati question slower than English?** Questions the rules don't recognise go through the local AI model: 2 to 5 seconds.
