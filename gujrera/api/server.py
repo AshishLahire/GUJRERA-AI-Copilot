@@ -35,6 +35,13 @@ app = FastAPI(title="GujRERA Saathi", version="1.0.0", lifespan=lifespan)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(router)
 
+
+@app.get("/api/health", include_in_schema=False)
+def health() -> dict[str, str]:
+    """A plain liveness path (an earlier Render setup used it); /api/gujrera/health also reports the data."""
+    return {"status": "ok"}
+
+
 if WEB.is_dir():
     # Same address as the API, so the frontend needs no API address of its own.
     app.mount("/", StaticFiles(directory=WEB, html=True), name="web")

@@ -1,25 +1,9 @@
-"""Single-service deployment (e.g. Render): the API plus the built React app."""
+"""Kept for a Render service whose start command is `gujrera.api.prod_app:app`.
+
+It is the same app as `gujrera.api.server`: the API and the built frontend, on the real GUJRERA public records
+(never the mock-data database). New setups should use `gujrera.api.server:app` (see render.yaml).
+"""
 
 from __future__ import annotations
 
-from pathlib import Path
-
-from fastapi import HTTPException
-from fastapi.responses import FileResponse
-
-from gujrera.api.dev_app import app
-
-DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
-
-
-@app.get("/{path:path}", include_in_schema=False)
-def spa(path: str):
-    if path.startswith("api/"):
-        raise HTTPException(404)
-    target = (DIST / path).resolve()
-    if path and target.is_file() and DIST in target.parents:
-        return FileResponse(target)
-    index = DIST / "index.html"
-    if not index.exists():
-        raise HTTPException(503, "Frontend not built")
-    return FileResponse(index)
+from gujrera.api.server import app  # noqa: F401

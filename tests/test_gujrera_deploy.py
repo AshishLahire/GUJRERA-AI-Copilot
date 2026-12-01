@@ -69,7 +69,11 @@ def test_server_serves_the_frontend_and_the_api_routes():
     from gujrera.api.server import WEB, app
 
     paths = {getattr(r, "path", "") for r in app.routes}
-    assert "/api/gujrera/chat" in paths and "/api/gujrera/health" in paths
+    assert "/api/gujrera/chat" in paths and "/api/gujrera/health" in paths and "/api/health" in paths
+    from gujrera.api.prod_app import app as old_start_command_app  # the teammate's earlier start command
+
+    assert old_start_command_app is app  # same app, so it also serves real data
+    assert TestClient(app).get("/api/health").json() == {"status": "ok"}
     if (WEB / "index.html").exists():
         r = TestClient(app).get("/")
         assert r.status_code == 200 and "<div id=\"root\">" in r.text
