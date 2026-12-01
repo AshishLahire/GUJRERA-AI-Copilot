@@ -101,3 +101,36 @@ def test_law_search_without_the_embedding_model(monkeypatch):
     assert any(h.chunk["kind"] == "act" and h.chunk["number"] == "18" for h in words[:3])
     assert index.search("how do i cook dal") == []  # still says nothing for an off-topic question
     assert json.dumps([h.chunk["number"] for h in words])  # hits are plain records
+
+
+def test_ad_upload_never_uses_a_cloud_service(monkeypatch, tmp_path):
+    """allow_fallback=true from a client must not switch on the Gemini OCR fallback."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from gujrera.api import routes
+    from gujrera.db.session import init_db
+
+    engine = make_engine(f"sqlite:///{(tmp_path / 'u.sqlite').as_posix()}")
+    init_db(engine)
+    Session = session_factory(engine)
+    seen = {}
+
+    def fake_check(path, repo, *, allow_cloud=False, **_):
+        seen["allow_cloud"] = allow_cloud
+        return {"verdict": "ok"}
+
+    monkeypatch.setattr("gujrera.trust.service.check_document", fake_check)
+    monkeypatch.setattr(routes, "UPLOAD_DIR", tmp_path / "up")
+    app = FastAPI()
+    app.include_router(routes.router)
+
+    def gs():
+        with Session() as s:
+            yield s
+
+    app.dependency_overrides[routes.get_session] = gs
+    r = TestClient(app).post("/api/gujrera/trust/upload", data={"allow_fallback": "true"},
+                             files={"file": ("ad.png", b"\x89PNG\r\n\x1a\n" + b"0" * 40, "image/png")})
+    assert r.status_code == 200 and seen["allow_cloud"] is False
+    engine.dispose()

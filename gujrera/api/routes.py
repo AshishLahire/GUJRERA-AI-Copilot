@@ -1161,7 +1161,9 @@ async def trust_upload(
     path = UPLOAD_DIR / f"{uuid.uuid4().hex}{ext}"
     path.write_bytes(data)
     try:
-        return check_document(path, repo, allow_cloud=allow_fallback)
+        # Never a cloud service: the deck commits to self-hosted models and no external API calls, whatever the
+        # client sends in allow_fallback (the Pramaan OCR fallback to Gemini stays off).
+        return check_document(path, repo, allow_cloud=False)
     finally:
         for leftover in UPLOAD_DIR.glob(f"{path.stem}*"):
             try:
