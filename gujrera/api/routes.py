@@ -253,6 +253,9 @@ async def lifespan(_app):  # noqa: ANN001
 
 @lru_cache
 def _engine() -> Engine:
+    from gujrera.bootstrap import ensure_database
+
+    ensure_database()  # a fresh deploy builds the real-data database, never an empty or mock one
     engine = make_engine()
     if inspect(engine).has_table("projects"):
         from gujrera.enforcement import ensure_tables

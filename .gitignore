@@ -70,7 +70,6 @@ frontend/dist/
 .venv.*/
 # Official legal texts downloaded for RAG (re-fetch with scripts/build_gujrera_legal_index.py)
 data/gujrera/legal/
-data/gujrera/legal_index/
 
 # Voice evaluation recordings are personal data: keep them out of git (prompts.csv is committed)
 data/eval/gujrera_voice/clips/
@@ -81,3 +80,7 @@ data/eval/gujrera_voice/clips/
 data/gujrera/uploads/
 # Test copies of the databases and anything uploaded while testing them (scripts/run_gujrera_test_copy.ps1)
 data/gujrera/test_copies/
+
+# Real-data database is built on deploy (scripts/build_real_db.py); build leftovers
+data/gujrera/*.building*
+data/gujrera/*.lock

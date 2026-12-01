@@ -20,8 +20,10 @@ class GujreraSettings(BaseSettings):
         extra="ignore",
     )
 
-    # SQLAlchemy URL. SQLite for the prototype; a postgresql+psycopg URL also works.
-    GUJRERA_DB_URL: str = Field(default="sqlite:///data/gujrera/gujrera.sqlite")
+    # SQLAlchemy URL. Real GUJRERA public records by default (built from data/gujrera/public_projects.json.gz
+    # when the file is missing: see gujrera/bootstrap.py). SQLite for the prototype; a postgresql+psycopg URL
+    # also works. The mock-data database used by the tests and scripts/seed_gujrera.py is a separate file.
+    GUJRERA_DB_URL: str = Field(default="sqlite:///data/gujrera/gujrera_public.sqlite")
     # Seed for the reproducible mock data generator.
     GUJRERA_MOCK_SEED: int = Field(default=2016)
     # Upper bound on rows returned by any analytics query, and its time limit.
@@ -55,6 +57,9 @@ class GujreraSettings(BaseSettings):
 
     # Legal RAG: embedding model (shared with Pramaan) and Tesseract for scanned PDFs and Gujarati OCR.
     GUJRERA_EMBEDDING_MODEL: str = Field(default="intfloat/multilingual-e5-small")
+    # Law search by meaning needs the embedding model (about 1 GB of memory). When it is switched off, or the
+    # package is not installed (small hosted deploy), law questions use exact section numbers and keywords.
+    GUJRERA_SEMANTIC_SEARCH: bool = Field(default=True)
     # Let the LLM summarise retrieved provisions (kept only if the citation guard passes).
     GUJRERA_RAG_LLM: bool = Field(default=True)
     # Delay interest calculator: Gujarat RERA Rules, Rule 16(2) rate = SBI MCLR + 2% when the agreement names

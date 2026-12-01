@@ -1,0 +1,20 @@
+# Hosted install (Render): GujRERA Saathi without the heavy AI packages.
+#
+# Law questions use exact section numbers and keywords; officer questions use the standard reports. The
+# language model (Ollama), speech and the embedding model are not part of this install. To add law search by
+# meaning on a host with 2 GB or more of memory, also install requirements-render-semantic.txt and set
+# GUJRERA_SEMANTIC_SEARCH=true.
+fastapi>=0.115
+uvicorn>=0.30
+python-multipart>=0.0.9
+sqlalchemy>=2.0
+pydantic>=2.6
+pydantic-settings>=2.7
+python-dotenv>=1.0
+httpx>=0.27
+rapidfuzz>=3.0
+sqlglot==25.34.1
+numpy>=1.26
+pillow>=10.0
+openpyxl>=3.1
+pypdfium2>=5.0

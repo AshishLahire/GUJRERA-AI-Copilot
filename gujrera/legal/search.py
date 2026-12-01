@@ -21,6 +21,7 @@ from typing import Any
 import numpy as np
 
 from factcheck.lang.normalize import normalize_digits
+from gujrera.config import get_gujrera_settings
 from gujrera.legal.build import INDEX_DIR, embed, tokenize
 from gujrera.legal.glossary import english_terms, expand
 
@@ -142,15 +143,23 @@ class LegalIndex:
 
         terms = english_terms(text)
         text = expand(text)  # Gujarati/Hindi RERA terms → English legal terms
-        if terms and terms != text:
-            # A Gujarati or Hindi sentence with English terms appended embeds less sharply than either alone:
-            # take the better of the whole question and its English legal terms, provision by provision.
-            qvecs = list(embed([text, terms], "query: "))
-            cos = np.maximum(self.vectors @ qvecs[0], self.vectors @ qvecs[1])
-        else:
-            qvecs = [embed([text], "query: ")[0]]
-            cos = self.vectors @ qvecs[0]
-        plain = self._plain_match(qvecs)
+        qvecs = None
+        if get_gujrera_settings().GUJRERA_SEMANTIC_SEARCH:
+            try:
+                if terms and terms != text:
+                    # A Gujarati or Hindi sentence with English terms appended embeds less sharply than either
+                    # alone: take the better of the whole question and its English legal terms, provision by provision.
+                    qvecs = list(embed([text, terms], "query: "))
+                    cos = np.maximum(self.vectors @ qvecs[0], self.vectors @ qvecs[1])
+                else:
+                    qvecs = [embed([text], "query: ")[0]]
+                    cos = self.vectors @ qvecs[0]
+            except Exception:  # noqa: BLE001 - the embedding model is not installed or not available
+                qvecs = None
+        semantic = qvecs is not None  # False on a small deploy: exact numbers and keywords only
+        if not semantic:
+            cos = np.zeros(len(self.chunks), dtype=np.float32)
+        plain = self._plain_match(qvecs) if semantic else {}
         plain_rank = {key: r for r, key in enumerate(sorted(plain, key=lambda k: -plain[k]))}
         # A provision's similarity is the better of its legal text and its plain description.
         cos = cos.copy()
@@ -169,12 +178,17 @@ class LegalIndex:
             r = plain_rank.get((self.chunks[i]["kind"], self.chunks[i]["number"]))
             return 1 / (RRF_K + r) if r is not None else 0.0
 
-        fused = {i: (1 / (RRF_K + dense_rank[i]) + (1 / (RRF_K + bm_rank[i]) if bm[i] > 0 else 0) + _plain_rrf(i))
+        fused = {i: ((1 / (RRF_K + dense_rank[i]) if semantic else 0)
+                     + (1 / (RRF_K + bm_rank[i]) if bm[i] > 0 else 0) + _plain_rrf(i))
                  * (ANNEXURE_WEIGHT if self.chunks[i]["kind"] == "annexure" and not wants_agreement else 1.0)
                  for i in range(len(self.chunks)) if allowed[i]}
         best = sorted(fused, key=lambda i: -fused[i])
-        if not best or float(cos[best[0]]) < MIN_COSINE and float(cos.max()) < MIN_COSINE:
+        if not best:
             return []
+        if semantic and float(cos[best[0]]) < MIN_COSINE and float(cos.max()) < MIN_COSINE:
+            return []
+        if not semantic and bm[best[0]] <= 0:
+            return []  # nothing in the question matches any provision's words
         # Off-topic guard: the best hit needs some content-word overlap with the question, unless the
         # semantic match is strong on its own. ("what is the weather today" shares only filler words.)
         content = [t for t in tokenize(text) if t not in STOPWORDS and len(t) > 2]
@@ -185,7 +199,7 @@ class LegalIndex:
         for i in best:
             c = self.chunks[i]
             key = (c["kind"], c["number"])
-            if key in seen or float(cos[i]) < MIN_COSINE - 0.03:
+            if key in seen or (semantic and float(cos[i]) < MIN_COSINE - 0.03) or (not semantic and bm[i] <= 0):
                 continue
             seen.add(key)
             hits.append(Hit(c, fused[i], float(cos[i])))

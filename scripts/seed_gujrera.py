@@ -8,8 +8,8 @@
     python scripts/seed_gujrera.py --add-watches        # only add the demo buyer's watched projects
     python scripts/seed_gujrera.py --add-authority-data # only add officer test records (scrutiny, notices, ...)
 
-The database location comes from GUJRERA_DB_URL (default
-data/gujrera/gujrera.sqlite). The existing database is dropped and rebuilt.
+The database location comes from GUJRERA_DB_URL; if that is not set it is the mock-data file
+data/gujrera/gujrera_demo.sqlite, never the real-data database. The existing database is dropped and rebuilt.
 """
 
 from __future__ import annotations
@@ -19,6 +19,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import os  # noqa: E402
+
+os.environ.setdefault("GUJRERA_DB_URL", "sqlite:///data/gujrera/gujrera_demo.sqlite")  # before settings load
 
 from gujrera.config import get_gujrera_settings  # noqa: E402
 from gujrera.db.session import init_db, make_engine, session_factory  # noqa: E402
